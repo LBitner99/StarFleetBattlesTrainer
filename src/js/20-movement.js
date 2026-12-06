@@ -6,9 +6,11 @@ const absI=i=>(turn-1)*32+i;
 // [C6.541] Is the ship unable to move after a breakdown?
 const blocked=(s,i)=>absI(i)<=s.noMove;
 // [C6.2, C6.3, C6.37] A high energy turn needs allocated energy, not impulse 1, 8 impulses since the last, no breakdown.
-const canHet=(s,i)=>optHet&&s.hetAvail>0&&!hasCrit(s,'man')&&i>1&&!blocked(s,i)&&absI(i)-s.lastHet>=8&&s.sp>=0;
+// [H7.48 A, H7.49, H7.6] an HET can also be paid from reserve warp engine power, less any contingent energy set aside in Energy Allocation (H7.61, H7.62)
+const hetNeed=s=>Math.max(0,hetC(s)-(s.hetCont||0)),hetRes=s=>s.hetAvail<=0&&(s.bw||0)>=hetNeed(s)-1e-9&&(s.bat||0)>=hetNeed(s)-1e-9&&hetNeed(s)>0;
+const canHet=(s,i)=>optHet&&(s.hetAvail>0||hetRes(s))&&!hasCrit(s,'man')&&i>1&&!blocked(s,i)&&absI(i)-s.lastHet>=8&&s.sp>=0;
 // [C6.37, C6.541] Why a high energy turn is not allowed right now.
-const hetWhy=(s,i)=>s.hetAvail<=0?'No HET energy allocated':i<=1?'Not on the first impulse (C6.37)':blocked(s,i)?'Broken down (C6.541)':absI(i)-s.lastHet<8?'Within 8 impulses of the last HET (C6.36)':'';
+const hetWhy=(s,i)=>s.hetAvail<=0&&!hetRes(s)?`No HET energy allocated, and ${hetNeed(s)} reserve warp power is needed (H7.49)`:i<=1?'Not on the first impulse (C6.37)':blocked(s,i)?'Broken down (C6.541)':absI(i)-s.lastHet<8?'Within 8 impulses of the last HET (C6.36)':'';
 // [C6.5, C6.52] Chance that a high energy turn breaks down the ship.
 const bdChance=s=>{const adj=cq(s)<0?0:(s.hetUsed&&!(cq(s)>0&&(s.hetN||0)<(nimble(s)?3:2)))?0:2,bd=s.bd-(cq(s)<0?1:0);let n=0;for(let d=1;d<=6;d++)if(d-adj>=bd)n++;return n/6};
 // Helper: the facing that points most nearly at a target.
@@ -17,7 +19,7 @@ function aiTurn(s,o){if(s.goal&&s!==sh[0]&&!s.out){const b=bestFacing(s,s.goal);
 // [C6.1, C6.21, C6.32, C6.5] Make the high energy turn, roll for breakdown.
 function doHet(s,f,i){s.pf0=s.f;const foe=foeOf(s),turnBy=((f-s.f)+6)%6,ang=turnBy>3?60*(6-turnBy):60*turnBy;
  let m=`Impulse ${i}: ${s.tag} makes a high energy turn from facing ${FL[s.f]} to ${FL[f]} (${ang}°). It costs ${hetC(s)} warp, ignores turn mode, and resets it to zero.`;
- s.f=f;s.st=0;s.sl=-1;s.hetAvail--;s.lastHet=absI(i);s.hetAt=absI(i);L(m+RL('C6.1, C6.21, C6.32, C4.36'));
+ let rv='';if(s.hetAvail>0)s.hetAvail--;else{const nd=hetNeed(s),ct=s.hetCont||0;s.bw=Math.max(0,s.bw-nd);s.bat=Math.max(0,s.bat-nd);s.hetCont=0;rv=` Paid with ${nd} point${nd===1?'':'s'} of reserve warp power from the batteries${ct?` plus the ${ct} set aside in Energy Allocation`:''}.`+RL('H7.49, H7.6')}s.f=f;s.st=0;s.sl=-1;s.lastHet=absI(i);s.hetAt=absI(i);L(m+rv+RL('C6.1, C6.21, C6.32, C4.36'));
  s.hetN=(s.hetN||0)+1;const first=s.hetN<=(nimble(s)?2:1)+(cq(s)>0?1:0),adj=first&&!isCrip(s)&&cq(s)>=0?2:0,emH=s.emOn&&!nimble(s)?1:0,d=d6(),navB=hasRole(s,'nav')&&!s.leg.used?(s.leg.used=true,1):0,net=d-adj+emH-navB; // [G22.86] the legendary navigator's one-time bonus on a breakdown rolls.hetUsed=true;
  let t=`  Breakdown roll for ${s.tag}: ${d}${adj?(nimble(s)?' − 2 (first two HETs of a nimble ship, C6.521)':' − 2 (first HET this scenario, C6.52)'):''}${navB?' − 1 (legendary navigator, G22.86)':''}${emH?' + 1 (erratic maneuvering, C10.55)':''} = ${net} against a breakdown rating of ${s.bd}–6`;
  const bdR=s.bd-(cq(s)<0?1:0);if(cq(s))t+=cq(s)<0?' (poor crew: rating lowered by one and no first-HET bonus, G21.121)':' (outstanding crew: one extra HET bonus, G21.221)';if(net>=bdR){L(t.replace(`rating of ${s.bd}–6`,`rating of ${bdR}–6`)+' → BREAKDOWN!'+RL('C6.51, C6.54'));breakdown(s,i)}else L(t.replace(`rating of ${s.bd}–6`,`rating of ${bdR}–6`)+' → safe'+RL('C6.51'))}

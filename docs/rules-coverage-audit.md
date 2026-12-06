@@ -500,3 +500,31 @@ The rule pop-up (hover or tap on a rule number) now sits above the Cadet's Tutor
 
 ## 27. v217 (interface only)
 - Map background is a seeded procedural star field with a faint nebula haze (25-map-zoom.js `starField()`). No rules affected.
+
+## 28. v218 (interface only; D7 check)
+- Match history stores the last 8 full logs in the browser (localStorage sfbLog:<id>).
+- D7 review of 14 saved games: the computer D7 fired 223 of 237 phaser shots at range 0-3 (always hit), 9 of 14 at range 4 (chart 67%); disruptor hit rates and 10-point overloads at range 1-2 follow E3.4. No rules error found. Not yet checked: C9 BPV (205 vs chart 213), D7 shield box counts.
+
+## 29. v219 (interface only; debrief)
+No rules changed. The debrief (src/js/33-debrief.js) now reads SHOTS, VOL and TURNS to build a turn table and four new findings (worst turn, turning tempo from the C3.1 turn mode chart, range bands, unused charged/held energy). Suggestions mention HET only when the rules in force include it. Test: scripted 5-turn record and three full soak games, no script errors.
+
+## 30. v220 (interface only; checks)
+No rules changed. Re-read the C9 and D7 SSD pages (Basic Set SSD book pp. 27, 29): C9 Point Value 205 and D7 shield counts (base 30/22/15/13/15/22, B refit shaded boxes 7/9/7) agree with the game data and with the built refit sheet. Debrief now records, per turn, how often nothing could fire inside range 8 and the main reasons.
+
+## 31. v221 (debrief; S4.32)
+- Debrief per-weapon arc analysis (D2.2) added; no rules changed.
+- S4.32 free photon overloads at WS-III built (setWS in 19-monsters.js). Test: with overloads on every tube starts armed with 2 overload points; with overloads off none; the energy plan validates with no errors.
+
+## 32. v222: full rules re-check
+- Method: OCR plus visual reads of every SSD data table in the book (pages 3-49), compared with the SHIPS data (size, life support, shield cost) by script.
+- Results: 12 ships matched on re-check after fixes; 3 mismatches were genuine data errors in v221 and earlier (frigate class LS/shield cost, F-L size, BATS LS).
+- Corrections: see backlog "## v222".
+- Limits: DN/C8/C9 LS 2 is the SSD value, not the chart. The uncovered rule families listed in the backlog were not re-read this pass.
+
+## 33. v223: the remaining core rules
+- Method: each rule's paragraph in the Basic Set text was read against the code (H7.0 to H7.6, H2.5, H3.5, D5.54, D5.55, E5.3, S2.13, S4.2, S4.33, S2.272, S2.273, F3.5, G6.5).
+- Defects found and fixed: reserve power after damage was charged at two batteries per point and refused on a down shield (H7.342: one per point on a shield that is up; H7.344: two per point as general reinforcement, used mainly on a down shield); a reserve-warp HET (H7.48 A, H7.49) was impossible unless an HET had been allocated; ADDs could not fire at enemy shuttles or fighters (E5.31) although v207 said so; the ten-turn stalemate treated a runner and an attack on a base as a draw (S2.272, S2.273).
+- Added: contingent HET energy (H7.6), web blast reduction (G10.72), war-zone and scout bonuses to the weapons status roll (S4.22).
+- Correction to the v211 note: Case 2 and Case 3 were scored as a plain stalemate; now scored as a disengagement. Case 2 is judged from the end-of-turn arcs (enemy ahead of the chaser and behind the runner in at least 8 of 10 turns) or a ship cloaked at 9 of 10 turn ends, one ship a side only. Case 3 needs a base on one side.
+- Limits: H7.6 only for HETs; F3.5 and G6.5 not built (reasons in the backlog); the atmosphere blast rules (P2.5471) are not modelled.
+- Tests: reserve HET and contingent energy (h7.js), shield reserve on up and down shields, stalemate cases (st.js, st2.js), ADD at a shuttle (add.js), rule pop-ups (rp.js: only R1.1A, which already resolved through the index), 78-game soak with no script errors.

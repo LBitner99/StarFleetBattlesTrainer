@@ -36,11 +36,15 @@ function matchSummary(){const g=summ(SHOTS),ai=sh[1];
   pw:[power(sh[0]),power(sh[1])],p0:[sh[0].p0||0,sh[1].p0||0],sh0:sh[0].sh.slice(),sh1:sh[1].sh.slice(),
   you:g[0],foe:g[1],yourDmg:g[0]?Object.values(g[0]).reduce((a,x)=>a+x.dm,0):0,foeDmg:g[1]?Object.values(g[1]).reduce((a,x)=>a+x.dm,0):0,
   rngEnd:TURNS.length?TURNS[TURNS.length-1].rng:0,coach:Object.assign({},deb(),{sc:over&&over.sc||null}),ver:29}}
+// [v218] The full log is also kept in this browser (the last 8 games) so a game file opened from a PC, which has no saved database, still gets a Copy log button in Match history.
+function localLogPut(id,txt){try{let ix=JSON.parse(localStorage.getItem('sfbLogIdx')||'[]').filter(x=>x!==id);ix.push(id);while(ix.length>8){try{localStorage.removeItem('sfbLog:'+ix.shift())}catch(e){}}
+ for(let n=0;n<8;n++){try{localStorage.setItem('sfbLog:'+id,txt);break}catch(e){if(ix.length>1){try{localStorage.removeItem('sfbLog:'+ix.shift())}catch(e2){}}else{try{localStorage.setItem('sfbLog:'+id,txt.slice(0,Math.floor(txt.length/2)))}catch(e3){}break}}}
+ localStorage.setItem('sfbLogIdx',JSON.stringify(ix.filter(x=>localStorage.getItem('sfbLog:'+x)!==null)))}catch(e){}}
 async function saveMatch(){saved=true;let M;try{M=matchSummary()}catch(e){return}
- try{const k='sfbHist';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push(M);localStorage.setItem(k,JSON.stringify(a.slice(-100)))}catch(e){}
+ let txt='';try{txt=logHeader()+plainLog();if(txt.length>180000)txt=txt.slice(0,180000)+'\n[truncated]'}catch(e){}
+ try{const k='sfbHist';const a=JSON.parse(localStorage.getItem(k)||'[]');a.push(Object.assign({id:gid},M));localStorage.setItem(k,JSON.stringify(a.slice(-100)));if(txt)localLogPut(gid,txt)}catch(e){}
  const db=await getDB();if(!db)return;
  try{const id=gid;await db.doc('matches/'+id).set(M);
-  let txt=logHeader()+plainLog();if(txt.length>180000)txt=txt.slice(0,180000)+'\n[truncated]';
   await db.doc('matchlogs/'+id).set({ts:M.ts,text:txt,shots:SHOTS.slice(0,1500),turns:TURNS});toast('Match saved to history.')}catch(e){console.warn('save failed',e&&e.code)}}
 async function showHist(){const w=document.createElement('div');w.id='histw';w.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);overflow:auto;padding:16px';
  w.innerHTML='<div class="card" style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Match history</h2><button id="hx">Close</button></div><div id="hb" class="mu">Loading…</div></div>';
@@ -61,5 +65,5 @@ function histHTML(rows,src){if(!rows.length)return '<p class="mu">No games recor
  ks.forEach(k=>{const a=(agg.you||{})[k]||{n:0,h:0,dm:0},f=(agg.foe||{})[k]||{n:0,h:0,dm:0};h+=`<tr><td class="l">${k}</td><td>${a.n}</td><td>${a.h}</td><td>${pct(a.h,a.n)}</td><td>${a.dm}</td><td>${f.n}</td><td>${f.h}</td><td>${pct(f.h,f.n)}</td><td>${f.dm}</td></tr>`});h+='</table></div>';
  h+='<h3>Recent games</h3><div class="scroll"><table><tr><th>When</th><th>Matchup</th><th>Level</th><th>Info</th><th>Turns</th><th>Result</th><th>Dmg you / foe</th><th></th></tr>'+rows.slice(0,60).map((r,i)=>`<tr><td class="l">${new Date(r.ts).toLocaleString()}</td><td class="l">${r.a}${(r.rfA||[]).length?' ['+r.rfA.join(',')+']':''} vs ${r.b}${(r.rfB||[]).length?' ['+r.rfB.join(',')+']':''}</td><td>${r.lvl}</td><td>${r.open===false?'private':'open'}</td><td>${r.turns}</td><td class="${/^win/.test(r.res)?'ok':'bad'}">${r.res}</td><td>${r.yourDmg??'-'} / ${r.foeDmg??'-'}</td><td><button onclick="var e=document.getElementById('dbr${i}');e.style.display=e.style.display==='none'?'':'none'">Debrief</button> ${r.id?`<button onclick="copyHist('${r.id}')">Copy log</button>`:''}</td></tr><tr id="dbr${i}" style="display:none"><td colspan="8" class="l">${r.coach?debHtml(r.coach):'<span class="mu">No debrief was stored for this older game.</span>'}</td></tr>`).join('')+'</table></div>';
  return h}
-async function copyHist(id){const db=await getDB();if(!db)return;try{const d=await db.doc('matchlogs/'+id).get();if(d.exists)copyText(d.data().text);else toast('No log stored for that game.')}catch(e){toast('Could not load that log.')}}
+async function copyHist(id){try{const lt=localStorage.getItem('sfbLog:'+id);if(lt){copyText(lt);return}}catch(e){}const db=await getDB();if(!db){toast('No log is stored for that game in this browser.');return}try{const d=await db.doc('matchlogs/'+id).get();if(d.exists)copyText(d.data().text);else toast('No log stored for that game.')}catch(e){toast('Could not load that log.')}}
 

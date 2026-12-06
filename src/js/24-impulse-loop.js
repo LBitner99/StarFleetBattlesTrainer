@@ -70,7 +70,8 @@ function advance(mode){prevArr=null;stopWhy=null;HL.clear();let g=0;while(phase=
 const exLeft=()=>sh.some(s=>s.boom&&!s.exploded);
 // [D5.41, D5.31] Explosion damage to ships in range.
 function blast(x,bes,done){const hit=[];sh.forEach(t=>{if(t===x||t.boom||done.has(t))return;const d=dist(x,t);if(d>(bes>=10?1:0))return;
-  const k=d===0?Math.floor(Math.random()*6):shieldFor(t,x).k;applyVolley(t,k,bes,x,'',`${x.tag}'s explosion hits ${t.tag}${d===0?' in the same hex':''} for ${bes} on shield #${k+1}.`+(d===0?' The facing is rolled.':''),'D5.41, D3.42');ckVoid(t,`it is inside the blast of ${x.tag}'s explosion`,'G13.52');hit.push(t)});return hit}
+  let be=bes;{const ws=d===1?webStrAt(t.c,t.r):0;if(ws>0){be=Math.max(0,bes-ws);L(`The blast of ${x.tag} enters a web hex and loses ${Math.min(ws,bes)} points of its strength (web strength ${ws}), leaving ${be} for ${t.tag}.`+RL('D5.55, G10.72'));if(be<=0)return}} // [D5.55, G10.72] a web takes one point off a blast for each point of web strength
+  const k=d===0?Math.floor(Math.random()*6):shieldFor(t,x).k;applyVolley(t,k,be,x,'',`${x.tag}'s explosion hits ${t.tag}${d===0?' in the same hex':''} for ${be} on shield #${k+1}.`+(d===0?' The facing is rolled.':''),'D5.41, D3.42');ckVoid(t,`it is inside the blast of ${x.tag}'s explosion`,'G13.52');hit.push(t)});return hit}
 // [D5.2, D5.3, D5.41] Ship explosion: strength, hexes hit, combined explosions.
 function explode(s){if(!optBoom||s.exploded)return;s.exploded=true;const q=[{s,bes:s.d.ex||0}],done=new Set([s]);
  while(q.length){const{s:x,bes:b0}=q.shift();let bes=b0;if(bes<=0)continue;

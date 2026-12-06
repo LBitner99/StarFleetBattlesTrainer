@@ -195,3 +195,37 @@ Not planned yet; this is the inventory (taken from the book's table of contents,
 
 ## v217
 - Interface: map background is now a star field.
+
+## v218
+- Interface: Match history keeps the full log of the last 8 games in this browser (a game file opened from a PC has no saved database), so Copy log shows in its rows.
+- Checked (no change): the Klingon D7 disruptor and Phaser-2 charts, overload range rules, DERFACS/UIM and D7 arcs match the rulebook. The computer D7 hits 100% of phaser shots only because Ph-2 cannot miss at range 3 or less.
+- Open: debrief rewrite (D7-specific, turn-based advice); C9 BPV 205 in the game vs 213 on the Master Ship Chart (SSD value not yet checked); D7 shield box counts not re-checked.
+
+## v219
+- Debrief rewritten from the game's own records: a turn-by-turn table (range, speeds, damage dealt and taken, rear damage, hits), the worst turn, turning tempo against the enemy's turn mode (C3.1, TM chart), the range bands where you won and lost the exchange, and energy paid for but never used (charged disruptors, held photons). Advice is gated on the rules in force.
+- Open: rear damage by turn needs shield volleys, which are not saved in the match history, so games opened from history show the table without the rear column; no per-weapon arc analysis; the debrief does not yet explain WHY a weapon could not fire at a given impulse.
+
+## v220
+- Debrief: the worst-turn finding now says how many impulses inside range 8 you could not fire and why (arcs, photons not armed, capacitor, range), recorded per turn.
+- Closed by checking the SSD book: the C9 BPV of 205 is the printed Point Value on the C9 SSD (page 27), so the game is right; the Master Ship Chart's 213 is a different figure and is not used. D7 shield boxes (30/22/15/13/15/22 base; B refit adds 7, 9, 7 to #3, #4, #5 giving 22 each) match the SSD.
+- Correction to the v219 note: games saved from v219 on keep the rear-damage column in Match history (the debrief is stored whole). Only games saved before v219 lack the turn table.
+- Open: per-weapon arc analysis in the debrief.
+
+## v221
+- Debrief: per-weapon arc analysis. Inside range 8 the game records where the enemy stood relative to your heading and, for each of your weapons, how often it was inside that weapon's firing arc. The debrief names weapon groups that bore on the enemy on under 45% of close impulses (with each weapon's arcs and percentage) and says how to turn to bring them to bear. Match history keeps it (`coach.wa`); older saved games show the earlier debrief.
+- S4.32 built: at WS-III (WS roll result, or a scenario that starts a ship at WS-III) with overloads in force, each photon tube starts with 2 free overload points. Not built: the player choosing how the free points are split between tubes; the computer gets one standard overload per tube.
+- Still open (kept on purpose): everything under "Closed" above stays closed (text not supplied or no effect in a solo game); Advanced Missions SSD ships one at a time; S4.2 war-zone and scout modifiers; S2.272/S2.273 as true disengagement; F3.5 control transfers; the rules re-check against both rulebooks.
+
+## v222
+- Full rules re-check done against the SSD data tables (all ship pages read).
+- Fixed: nine size-4 frigate-class ships (DD, F5, E4, K5R, KFF, GDD, TPC, TPP, GDF; SC/EFF/AFF inherit) now use life support 1/2 and shield cost 1/2+1/2 as printed (B3.3, D3.2).
+- Fixed: Large Freighter size class 3 -> 4; Battle Station life support 1 -> 1+1/2.
+- DN, C8, C9 keep LS 2 as printed on their SSDs (differs from the B3.3 chart's 1.5; SSD is the authority).
+- Still open: H7 reserve power, H2.5/H3.5 emergency warp/impulse, D5.54/D5.55 blocking explosions, E5.3 ADD alternative targets, S2.13 tugs/pods BPV, S4.33 special cases (text not yet read).
+
+## v223
+- Remaining rule items read from the Basic Set text and built where they apply to a solo game.
+- Built: H7.49/H7.48A high energy turn paid from reserve warp power (button works with no HET allocated); H7.6 contingent allocation for HETs (part paid in Energy Allocation, rest from reserve warp when made, lost if unused); H7.342/H7.344 reserve reinforcement after damage (1 energy per point on a shield that is up, 2 per point on a down shield; before it was always 2 per point and never on a down shield); D5.55/G10.72 web reduces a blast entering a web hex; S2.272 and S2.273 as real disengagements (25% to the other side); S4.22 war-zone switch and scout-fleet bonus; E5.31 ADD fired at enemy shuttles, fighters and suicide shuttles (die roll damage).
+- Checked, nothing to build: H2.5/H3.5 emergency warp/impulse (only usable once a ship separates, G12 not built); D5.54 (no plotted movement to hold back); D5.55 planets (a planet cannot lie between a blast and a unit in the next hex); E5.32 (ADD cannot hurt ships); S2.13/G14.114 (the Battle Tug uses its listed 168; tug plus cargo or Starliner pod refits add their BPV); S4.33 (it only points to other rules).
+- Not built, with reason: H7.6 contingent allocation for anything except HETs (EM, weapons, fractional reinforcement); F3.5 control transfer (needs player-controlled allies that can qualify for control, F3.3); G6.5 recapture of a mutinous ship (captured ships leave the battle at once in this game, so there is nothing to board or crew).
+- Open: Advanced Missions ships (on request).
